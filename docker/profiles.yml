@@ -1,0 +1,17 @@
+my_dbt_project:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: host.docker.internal
+      port: 5432
+      user: "{{ env_var('DBT_MY_USER') }}"
+      password: "{{ env_var('DBT_MY_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DATABASE', 'postgres') }}"
+      schema: "{{ env_var('DBT_MY_SCHEMA') }}"
+      threads: 2
+    duckdb:
+      type: duckdb
+      path: /opt/airflow/data/warehouse.duckdb
+      schema: analytics
+      threads: 4

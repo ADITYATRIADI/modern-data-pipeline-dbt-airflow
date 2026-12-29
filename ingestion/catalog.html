@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse · Data catalog</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#142e3b;font:15px/1.5 "Segoe UI",sans-serif}
+header{background:#123342;color:white;padding:26px 5% 30px}section,main{max-width:1440px;margin:auto}
+.top,.filters,.info{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;color:#75ead6;letter-spacing:2px;font-size:12px}small{color:#bcd3db}h1{font-size:34px;letter-spacing:-1px;margin:12px 0 18px}
+input,select,button{font:inherit;color:inherit;border:1px solid #ccd8da;border-radius:7px;padding:11px 14px;background:white}
+.filters{color:#183b49}input{flex:1;min-width:180px}button{cursor:pointer}button:hover{background:#e5f6f5}
+main{display:grid;grid-template-columns:305px minmax(0,1fr);gap:24px;padding:26px 5%}
+nav,article{background:white;border:1px solid #dbe3e5;border-radius:12px;align-self:start}
+nav{max-height:70vh;overflow:auto;padding:14px}nav button{border:0;display:block;width:100%;text-align:left;padding:10px;font-size:14px;overflow-wrap:anywhere}
+.active{background:#dbf4ed;color:#006252;font-weight:650}h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#52717b;margin:16px 10px 6px}
+article{padding:25px;overflow:auto}h2{margin:8px 0;font-size:25px;overflow-wrap:anywhere}
+.tag{background:#e4f4f3;color:#07685b;padding:5px 10px;border-radius:5px;font-size:12px;font-weight:600}
+p{color:#455f6a;margin:6px 0 15px}.source{border-left:3px solid #26a790;padding:6px 12px;color:#365965;background:#f4faf9}
+table{width:100%;border-collapse:collapse;text-align:left;margin-top:16px;font-size:14px}th,td{padding:12px 10px;border-bottom:1px solid #e3ebed;vertical-align:top;overflow-wrap:anywhere}
+th{color:#506b78;background:#f5f8f9}td:first-child,td:nth-child(2){font:13px/1.6 Consolas,monospace;color:#154767}td:first-child{font-weight:bold}
+.missing{color:#a44c06;background:#fff6e2}#count{font-size:14px;color:#c4e4ea}
+@media(max-width:850px){main{grid-template-columns:1fr}nav{max-height:210px}article{padding:14px}table{min-width:560px}}
+</style>
+<header><section><div class="top"><span class="brand">LOCAL WAREHOUSE</span><small>Generated __STAMP__</small></div>
+<div class="top"><h1>Data catalog</h1><span id="count" aria-live="polite"></span></div>
+<div class="filters"><input type="search" id="search" aria-label="Search catalog" placeholder="Search tables, columns or business terms">
+<select id="layer" aria-label="Schema"><option value="">All schemas</option></select><button id="reset">Reset</button></div></section></header>
+<main><nav id="list" aria-label="Tables and views"></nav><article id="detail"></article></main>
+<script type="application/json" id="catalog">__CATALOG__</script>
+<script>
+const el=id=>document.getElementById(id), data=JSON.parse(el('catalog').textContent);
+const query=el('search'), layer=el('layer'), list=el('list'), detail=el('detail');
+function add(parent,tag,text,cls=''){
+ const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node
+}
+for(const schema of new Set(data.map(t=>t.layer)))layer.add(new Option(schema,schema));
+let active=data.find(t=>t.name==='gold.fct_sales')||data[0];
+function render(){
+ const word=query.value.trim().toLowerCase(), matches=v=>v.join(' ').toLowerCase().includes(word);
+ const items=data.filter(t=>!layer.value||t.layer===layer.value).map(t=>({
+  t,cols:matches([t.name,t.description,t.origin,t.engine,t.kind])?t.columns:t.columns.filter(matches)
+ })).filter(x=>x.cols.length);
+ el('count').textContent=items.length+' objects   /   '+items.reduce((n,x)=>n+x.cols.length,0)+' columns';
+ list.replaceChildren();detail.replaceChildren();
+ if(!items.length){add(detail,'h2','No matches');add(detail,'p','Try a different term or reset the schema filter.');return}
+ const chosen=items.find(x=>x.t===active)||items[0];active=chosen.t;
+ let group='';
+ for(const {t} of items){
+  if(group!==t.engine){group=t.engine;add(list,'h3',group)}
+  const b=add(list,'button',t.name,t===active?'active':'');b.setAttribute('aria-pressed',t===active);
+  b.onclick=()=>{active=t;render();list.querySelector('.active').focus({preventScroll:true})}
+ }
+ const info=add(detail,'div','','info');add(info,'span',active.engine+' / '+active.kind,'tag');
+ add(info,'span',chosen.cols.length+' of '+active.columns.length+' columns');
+ add(detail,'h2',active.name);add(detail,'p',active.description);
+ add(detail,'p','Source · '+active.origin,'source');
+ const grid=add(detail,'table',''),head=add(grid,'thead',''),row=add(head,'tr','');
+ for(const title of ['Column','Type','Business meaning','dbt column tests'])add(row,'th',title);
+ const body=add(grid,'tbody','');
+ for(const c of chosen.cols){const tr=add(body,'tr','');for(const v of c)add(tr,'td',v||'—',v==='Needs description'?'missing':'')}
+}
+query.oninput=layer.onchange=render;el('reset').onclick=()=>{query.value='';layer.value='';render()};render();
+</script></html>

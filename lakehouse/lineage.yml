@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: parquet_snapshot
+    description: Dated Parquet files exported by ingestion.bronze from local PostgreSQL.
+    schema: parquet_snapshot
+    config:
+      enabled: "{{ target.type == 'duckdb' and var('snapshot_date', '') != '' }}"
+    tables:
+      - name: sales_data
+        description: One row per source sales line, including repeated products.
+      - name: transactions
+        description: One row per transaction before status normalization.
+
+exposures:
+  - name: powerbi_sales
+    type: dashboard
+    config:
+      enabled: "{{ target.type == 'duckdb' and var('snapshot_date', '') != '' }}"
+    owner:
+      name: ADITYATRIADI
+    description: Daily Power BI sales page via PostgreSQL reporting.bi_sales after publish_gold.
+    depends_on:
+      - ref('fct_sales')
+  - name: powerbi_transactions
+    type: dashboard
+    config:
+      enabled: "{{ target.type == 'duckdb' and var('snapshot_date', '') != '' }}"
+    owner:
+      name: ADITYATRIADI
+    description: Daily Power BI transactions page via PostgreSQL reporting.bi_transactions after publish_gold.
+    depends_on:
+      - ref('mart_daily_transactions')

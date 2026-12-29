@@ -1,0 +1,15 @@
+services:
+  duckdb:
+    build: .
+    working_dir: /opt/airflow/dbt
+    environment:
+      BRONZE_ROOT: /opt/airflow/data/bronze
+    entrypoint: ["dbt"]
+    command: ["build", "--target", "duckdb", "--target-path", "target/duckdb"]
+    volumes:
+      - ./macros:/opt/airflow/dbt/macros:ro
+      - ./data:/opt/airflow/data
+      - ./models:/opt/airflow/dbt/models:ro
+      - ./docker/profiles.yml:/opt/airflow/dbt/docker/profiles.yml:ro
+      - ./ingestion:/opt/airflow/dbt/ingestion:ro
+      - ./lakehouse:/opt/airflow/dbt/lakehouse:ro

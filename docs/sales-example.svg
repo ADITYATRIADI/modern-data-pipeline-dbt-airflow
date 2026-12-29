@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="480" viewBox="0 0 1040 480" role="img" aria-labelledby="title desc">
+<title id="title">How two sales lines become one daily total</title><desc id="desc">On January 1 two sales lines each report two units and 12.25. DuckDB sums the lines into four units and 24.50.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1040" height="480" rx="22" fill="#f1f5f8"/>
+<text x="34" y="52" font-size="33" fill="#102940" font-weight="700">How two sales lines become one daily total</text>
+<text x="35" y="92" font-size="22" fill="#455c70" font-weight="400">The sale happened on 1 January. The pipeline copied the records on 2 January.</text>
+<rect x="32" y="121" width="976" height="176" rx="16" fill="#fff"/>
+<text x="58" y="161" font-size="21" fill="#466078" font-weight="700">Sale date</text>
+<text x="58" y="218" font-size="24" fill="#18304a" font-weight="400">2026-01-01</text>
+<text x="58" y="268" font-size="24" fill="#18304a" font-weight="400">2026-01-01</text>
+<text x="323" y="161" font-size="21" fill="#466078" font-weight="700">Units sold</text>
+<text x="323" y="218" font-size="24" fill="#18304a" font-weight="400">2</text>
+<text x="323" y="268" font-size="24" fill="#18304a" font-weight="400">2</text>
+<text x="535" y="161" font-size="21" fill="#466078" font-weight="700">Sales amount</text>
+<text x="535" y="218" font-size="24" fill="#18304a" font-weight="400">12.25</text>
+<text x="535" y="268" font-size="24" fill="#18304a" font-weight="400">12.25</text>
+<text x="772" y="161" font-size="21" fill="#466078" font-weight="700">Ingestion date</text>
+<text x="772" y="218" font-size="24" fill="#18304a" font-weight="400">2026-01-02</text>
+<text x="772" y="268" font-size="24" fill="#18304a" font-weight="400">2026-01-02</text>
+<path d="M57 179H980" stroke="#d9e4ec" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M136 301v44m-8-8 8 8 8-8" stroke="#12645b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="168" y="330" font-size="21" fill="#12645b" font-weight="600">Group by sale date and add the two reported amounts.</text>
+<rect x="32" y="357" width="976" height="96" rx="16" fill="#103a42"/>
+<text x="58" y="390" font-size="17" fill="#91e4d1" font-weight="700">SALE DATE</text>
+<text x="58" y="430" font-size="28" fill="#fff" font-weight="700">2026-01-01</text>
+<text x="323" y="390" font-size="17" fill="#91e4d1" font-weight="700">SALES LINES</text>
+<text x="323" y="430" font-size="28" fill="#fff" font-weight="700">2</text>
+<text x="535" y="390" font-size="17" fill="#91e4d1" font-weight="700">UNITS SOLD</text>
+<text x="535" y="430" font-size="28" fill="#fff" font-weight="700">4</text>
+<text x="772" y="390" font-size="17" fill="#91e4d1" font-weight="700">TOTAL SALES</text>
+<text x="772" y="430" font-size="28" fill="#fff" font-weight="700">24.50</text>
+</g></svg>

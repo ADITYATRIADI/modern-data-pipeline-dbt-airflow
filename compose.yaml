@@ -1,0 +1,96 @@
+name: pipeline-lab-dev
+services:
+  airflow:
+    build: .
+    environment:
+      PIPELINE_ENV: "${PIPELINE_ENV:-dev}"
+      DBT_DATABASE: "${DBT_DATABASE:-postgres}"
+      DBT_MY_USER: "${DBT_MY_USER:?Set DBT_MY_USER in .env}"
+      DBT_MY_PASSWORD: "${DBT_MY_PASSWORD:?Set DBT_MY_PASSWORD in .env}"
+      DBT_MY_SCHEMA: "${DBT_MY_SCHEMA:?Set DBT_MY_SCHEMA in .env}"
+      BRONZE_ROOT: /opt/airflow/data/bronze
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/state/airflow.db
+      AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/state/logs
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "operator:admin,reader:viewer"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/auth/passwords.json
+    volumes:
+      - airflow-state:/opt/airflow/state
+      - ${PIPELINE_BASE:-.}/.airflow-auth:/opt/airflow/auth
+      - ${PIPELINE_BASE:-.}/data:/opt/airflow/data
+      - ./lakehouse:/opt/airflow/dbt/lakehouse:ro
+      - ./tests:/opt/airflow/dbt/tests:ro
+      - ./macros:/opt/airflow/dbt/macros:ro
+      - ./ingestion:/opt/airflow/dbt/ingestion:ro
+      - ./docker/profiles.yml:/opt/airflow/dbt/docker/profiles.yml:ro
+      - ./dags:/opt/airflow/dags:ro
+    ports:
+      - "127.0.0.1:${PIPELINE_PORT:-8080}:8080"
+    command: ["bash", "-c", "cd /opt/airflow/dbt && python ingestion/airflow_login.py && dbt parse && exec airflow standalone"]
+  lineage:
+    build: .
+    restart: unless-stopped
+    working_dir: /opt/airflow/dbt
+    environment:
+      PIPELINE_ENV: "${PIPELINE_ENV:-dev}"
+      DBT_DATABASE: "${DBT_DATABASE:-postgres}"
+      DBT_MY_USER: lineage
+      DBT_MY_PASSWORD: unused
+      DBT_MY_SCHEMA: lineage
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    volumes:
+      - ./dbt_project.yml:/opt/airflow/dbt/dbt_project.yml:ro
+      - ./docker:/opt/airflow/dbt/docker:ro
+      - ./models:/opt/airflow/dbt/models:ro
+      - ./lakehouse:/opt/airflow/dbt/lakehouse:ro
+      - ./macros:/opt/airflow/dbt/macros:ro
+      - ./analyses:/opt/airflow/dbt/analyses:ro
+      - ./seeds:/opt/airflow/dbt/seeds:ro
+      - ./snapshots:/opt/airflow/dbt/snapshots:ro
+      - ./tests:/opt/airflow/dbt/tests:ro
+      - ./ingestion:/opt/airflow/dbt/ingestion:ro
+      - ${PIPELINE_BASE:-.}/target/lineage:/opt/airflow/dbt/target/lineage
+      - ${PIPELINE_BASE:-.}/docs/generated:/opt/airflow/dbt/docs/generated
+    command: ["bash", "-c", "exec /home/airflow/dbt-env/bin/python -m ingestion.lineage --watch"]
+  alerts:
+    build: .
+    restart: unless-stopped
+    working_dir: /opt/airflow/dbt
+    environment:
+      PIPELINE_ENV: "${PIPELINE_ENV:-dev}"
+      DBT_DATABASE: "${DBT_DATABASE:-postgres}"
+      DBT_MY_USER: "${DBT_MY_USER:?Set DBT_MY_USER in .env}"
+      DBT_MY_PASSWORD: "${DBT_MY_PASSWORD:?Set DBT_MY_PASSWORD in .env}"
+      ALERT_CHANGE_PERCENT: "${ALERT_CHANGE_PERCENT:-30}"
+      ALERT_DEADLINE_WIB: "${ALERT_DEADLINE_WIB:-9}"
+      ALERT_EMAIL_ENABLED: "${ALERT_EMAIL_ENABLED:-false}"
+      ALERT_TO: "${ALERT_TO:-}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+    volumes:
+      - ./ingestion:/opt/airflow/dbt/ingestion:ro
+      - ${PIPELINE_BASE:-.}/data/alerts:/opt/airflow/data/alerts
+    command: ["bash", "-c", "exec /home/airflow/dbt-env/bin/python -m ingestion.alerts"]
+  catalog:
+    build: .
+    restart: unless-stopped
+    working_dir: /opt/airflow/dbt
+    environment:
+      PIPELINE_ENV: "${PIPELINE_ENV:-dev}"
+      DBT_DATABASE: "${DBT_DATABASE:-postgres}"
+      DBT_MY_USER: "${DBT_MY_USER:?Set DBT_MY_USER in .env}"
+      DBT_MY_PASSWORD: "${DBT_MY_PASSWORD:?Set DBT_MY_PASSWORD in .env}"
+      DBT_MY_SCHEMA: "${DBT_MY_SCHEMA:?Set DBT_MY_SCHEMA in .env}"
+    volumes:
+      - ${PIPELINE_BASE:-.}/data:/opt/airflow/data:ro
+      - ${PIPELINE_BASE:-.}/data/catalog:/opt/airflow/data/catalog
+      - ./lakehouse:/opt/airflow/dbt/lakehouse:ro
+      - ./ingestion:/opt/airflow/dbt/ingestion:ro
+    command: ["bash", "-c", "exec /home/airflow/dbt-env/bin/python -u -m ingestion.catalog --watch"]
+
+volumes:
+  airflow-state:

@@ -1,0 +1,56 @@
+product_id: Product identifier. Repeated products can occur on separate sales lines.
+sale_date: Business date of the sale.
+sales_rep: Sales representative recorded on the line.
+region: Sales territory.
+sales_amount: Amount recorded for the sales line in source units.
+quantity_sold: Number of units on the sales line.
+product_category: Product group used for sales analysis.
+unit_cost: Source cost per unit.
+unit_price: Source selling price per unit.
+customer_type: Customer segment recorded at sale time.
+discount: Discount value as supplied by the source.
+payment_method: Payment method recorded for the sale.
+sales_channel: Channel through which the sale was made.
+region_and_sales_rep: Combined territory and sales representative label.
+transaction_id: Transaction identifier. Silver trims spaces and checks uniqueness.
+transaction_date: Business date of the payment transaction.
+customer_id: Customer identifier supplied with the transaction.
+merchant: Merchant recorded for the transaction.
+category: Transaction category.
+amount: Transaction amount in source units, regardless of status.
+status: Payment outcome. Silver expects SUCCESS, FAILED or REFUNDED.
+ingestion_date: Date of the selected Parquet snapshot.
+successful_amount: Amount contributed by successful transactions only.
+sales_line_count: Count of sales lines including identical copies.
+units_sold: Total quantity sold in the group.
+total_sales_amount: Sum of sales line amounts in source units.
+transaction_count: Count of transactions for a business date and status.
+reported_amount: Sum of transaction amounts for the group, regardless of status.
+lines: Number of sales lines in this group.
+units: Quantity sold across the group.
+sales_cents: Sales amount multiplied by 100 for Power BI.
+successful_cents: Successful amount multiplied by 100 for Power BI.
+reported_cents: Reported amount multiplied by 100 for Power BI.
+records: Transaction count in the group.
+snapshot: Ingestion date of the published snapshot.
+publication_id: Publication sequence. Zero denotes a fallback from existing views.
+snapshot_date: Ingestion date selected for publication.
+published_at: Timestamp recorded during publication.
+published_wib: Publication timestamp in Jakarta time when available.
+sales_rows: Number of sales facts in the snapshot.
+transaction_rows: Number of transaction facts in the snapshot.
+sales_groups: Number of daily sales groups.
+transaction_groups: Number of transaction date and status groups.
+age_days: Jakarta calendar date minus snapshot date.
+source: Origin of the snapshot metrics.
+dag: Airflow workflow identifier.
+run: Airflow run identifier.
+run_id: Airflow run identifier.
+task: Airflow task identifier. Empty for workflow-level events.
+state: Airflow execution state.
+started: Execution start timestamp.
+ended: Execution end timestamp.
+run_date: Local execution start date in Jakarta.
+started_wib: Execution start in Jakarta time.
+ended_wib: Execution end in Jakarta time.
+milliseconds: Elapsed execution time in milliseconds.

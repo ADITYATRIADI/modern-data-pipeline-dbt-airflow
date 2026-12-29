@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="978" viewBox="0 0 1080 978" role="img" aria-labelledby="title desc">
+<title id="title">Daily reporting pipeline</title>
+<desc id="desc">Airflow exports two PostgreSQL sources to dated Parquet files, then dbt loads Bronze, cleans Silver and summarizes Gold in DuckDB. Reconciliation compares Bronze and Gold counts and amounts separately for each source.</desc>
+<g font-family="Arial,Helvetica,sans-serif">
+<rect x="0" y="0" width="1080" height="978" rx="24" fill="#f0f5f8"/>
+<rect x="20" y="18" width="1040" height="97" rx="14" fill="#122d47"/>
+<text x="45" y="59" font-size="32" font-weight="700" fill="white">Daily reporting pipeline</text>
+<text x="45" y="94" font-size="22" font-weight="400" fill="#bfdbef">Airflow  /  daily_duckdb_reports</text>
+<text x="750" y="58" font-size="24" font-weight="700" fill="#7de3cf">07:00 Jakarta time</text>
+<text x="750" y="91" font-size="20" font-weight="400" fill="white">Once enabled · 5 tasks</text>
+<text x="48" y="159" font-size="18" font-weight="700" fill="#52667c">AIRFLOW TASK</text>
+<text x="367" y="159" font-size="19" font-weight="700" fill="#096f62">SALES</text>
+<text x="704" y="159" font-size="19" font-weight="700" fill="#24599d">TRANSACTIONS</text>
+<rect x="30" y="180" width="989" height="100" rx="14" fill="white"/>
+<rect x="30" y="180" width="7" height="100" rx="3" fill="#25527b"/>
+<text x="50" y="220" font-size="24" font-weight="700" fill="#25527b">1   export_parquet</text>
+<text x="50" y="255" font-size="19" font-weight="400" fill="#16324b">Python reads PostgreSQL</text>
+<text x="367" y="219" font-size="21" font-weight="700" fill="#096f62">sales_data</text>
+<text x="367" y="256" font-size="20" font-weight="400" fill="#16324b">sales_data.parquet</text>
+<text x="704" y="219" font-size="21" font-weight="700" fill="#24599d">transactions</text>
+<text x="704" y="256" font-size="20" font-weight="400" fill="#16324b">transactions.parquet</text>
+<rect x="30" y="362" width="989" height="100" rx="14" fill="white"/>
+<rect x="30" y="362" width="7" height="100" rx="3" fill="#984c15"/>
+<text x="50" y="402" font-size="24" font-weight="700" fill="#984c15">2   bronze</text>
+<text x="50" y="437" font-size="19" font-weight="400" fill="#16324b">Load the dated files</text>
+<text x="367" y="401" font-size="21" font-weight="700" fill="#096f62">bronze.sales_data</text>
+<text x="367" y="438" font-size="20" font-weight="400" fill="#16324b">Raw sales lines</text>
+<path d="M483 454v28m-6-6 6 6 6-6" fill="none" stroke="#7193a5" stroke-width="3"  stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="401" font-size="21" font-weight="700" fill="#24599d">bronze.transactions</text>
+<text x="704" y="438" font-size="20" font-weight="400" fill="#16324b">Raw transaction records</text>
+<path d="M820 454v28m-6-6 6 6 6-6" fill="none" stroke="#7193a5" stroke-width="3"  stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="486" width="989" height="100" rx="14" fill="white"/>
+<rect x="30" y="486" width="7" height="100" rx="3" fill="#465c78"/>
+<text x="50" y="526" font-size="24" font-weight="700" fill="#465c78">3   silver</text>
+<text x="50" y="561" font-size="19" font-weight="400" fill="#16324b">Clean and test columns</text>
+<text x="367" y="525" font-size="21" font-weight="700" fill="#096f62">stg_sales_data</text>
+<text x="367" y="562" font-size="20" font-weight="400" fill="#16324b">Dates and decimal amounts</text>
+<path d="M483 578v28m-6-6 6 6 6-6" fill="none" stroke="#7193a5" stroke-width="3"  stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="525" font-size="21" font-weight="700" fill="#24599d">stg_transactions</text>
+<text x="704" y="562" font-size="20" font-weight="400" fill="#16324b">IDs and normalized statuses</text>
+<path d="M820 578v28m-6-6 6 6 6-6" fill="none" stroke="#7193a5" stroke-width="3"  stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="610" width="989" height="100" rx="14" fill="white"/>
+<rect x="30" y="610" width="7" height="100" rx="3" fill="#865609"/>
+<text x="50" y="650" font-size="24" font-weight="700" fill="#865609">4   gold</text>
+<text x="50" y="685" font-size="19" font-weight="400" fill="#16324b">Build facts, then reports</text>
+<text x="367" y="649" font-size="21" font-weight="700" fill="#096f62">fct_sales</text>
+<text x="367" y="686" font-size="20" font-weight="400" fill="#16324b">mart_daily_sales</text>
+<path d="M483 702v28m-6-6 6 6 6-6" fill="none" stroke="#7193a5" stroke-width="3"  stroke-linejoin="round" stroke-linecap="round"/>
+<text x="704" y="649" font-size="21" font-weight="700" fill="#24599d">fct_transactions</text>
+<text x="704" y="686" font-size="20" font-weight="400" fill="#16324b">mart_daily_transactions</text>
+<path d="M820 702v28m-6-6 6 6 6-6" fill="none" stroke="#7193a5" stroke-width="3"  stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="296" width="989" height="50" rx="14" fill="#d9e8f1"/>
+<text x="51" y="328" font-size="21" font-weight="700" fill="#183d5b">DuckDB   /   data/warehouse.duckdb</text>
+<text x="540" y="328" font-size="20" font-weight="400" fill="#16324b">One snapshot date for both sources</text>
+<path d="M1019 412h24v384h-26m7-7-7 7 7 7" fill="none" stroke="#984c15" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="30" y="736" width="987" height="116" rx="14" fill="#14334b"/>
+<text x="50" y="778" font-size="24" font-weight="700" fill="white">5   reconcile</text>
+<text x="50" y="816" font-size="20" font-weight="400" fill="#afd5ee">Compare Bronze to Gold</text>
+<text x="367" y="778" font-size="21" font-weight="700" fill="#83ead2">Sales lines</text>
+<text x="367" y="815" font-size="20" font-weight="400" fill="white">Total sales amount</text>
+<text x="704" y="778" font-size="21" font-weight="700" fill="#b2d7ff">Transaction count</text>
+<text x="704" y="815" font-size="20" font-weight="400" fill="white">Total reported amount</text>
+<rect x="30" y="870" width="478" height="84" rx="14" fill="#d5f1e7"/>
+<rect x="523" y="870" width="494" height="84" rx="14" fill="#ffe4df"/>
+<text x="51" y="904" font-size="21" font-weight="700" fill="#08614d">PASS   /   All four totals match</text>
+<text x="51" y="936" font-size="20" font-weight="400" fill="#16324b">Open the two Gold reports.</text>
+<text x="545" y="904" font-size="21" font-weight="700" fill="#993429">FAIL   /   A total differs</text>
+<text x="545" y="936" font-size="20" font-weight="400" fill="#16324b">Check the logs before using the reports.</text>
+</g></svg>

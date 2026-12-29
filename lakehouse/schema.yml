@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: bronze_sales_data
+    description: Read one dated sales_data Parquet file into bronze.sales_data without changing its values.
+  - name: bronze_transactions
+    description: Read one dated transactions Parquet file into bronze.transactions without changing its values.
+  - name: fct_sales
+    description: Preserve individual sales lines for the Power BI Sales page, including region and category.
+  - name: fct_transactions
+    description: Keep one transaction per ID and derive the successful amount from normalized status.
+  - name: mart_daily_transactions
+    description: Group counts and amounts by date and status for the Power BI Transactions page.
+  - name: stg_sales_data
+    description: Trim sales labels and convert sale dates and amounts.
+    columns:
+      - name: sale_date
+        data_tests: [not_null]
+      - name: sales_amount
+        data_tests: [not_null]
+      - name: quantity_sold
+        data_tests: [not_null]
+  - name: stg_transactions
+    description: Trim identifiers, uppercase statuses and convert dates and amounts.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: transaction_date
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['SUCCESS', 'FAILED', 'REFUNDED']
+  - name: mart_daily_sales
+    description: Aggregate daily sales for reconciliation. The Sales page reads the finer grain of fct_sales.
+    columns:
+      - name: sale_date
+        data_tests: [unique, not_null]

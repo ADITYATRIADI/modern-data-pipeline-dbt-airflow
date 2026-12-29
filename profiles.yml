@@ -1,0 +1,17 @@
+my_dbt_project:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: "{{ env_var('DBT_MY_USER') }}"
+      password: "{{ env_var('DBT_MY_PASSWORD') }}"
+      schema: "{{ env_var('DBT_MY_SCHEMA') }}"
+      dbname: "{{ env_var('DBT_DATABASE', 'postgres') }}"
+      threads: 1
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DBT_WAREHOUSE', 'data/warehouse.duckdb') }}"
+      schema: analytics
+      threads: 4

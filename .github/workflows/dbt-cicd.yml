@@ -1,0 +1,132 @@
+name: dbt CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DBT_PROFILES_DIR: .
+      DBT_MY_USER: postgres
+      DBT_MY_PASSWORD: ""
+      DBT_MY_SCHEMA: sandbox
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-duckdb.txt
+
+      - name: Install dbt
+        run: python -m pip install -r requirements-duckdb.txt
+
+      - name: Test environment isolation and read-only validation
+        run: python -m unittest ingestion.test_environment ingestion.test_airflow_login
+
+      - name: Test alert decisions and simulated email delivery
+        run: python -m unittest ingestion.test_alerts
+
+      - name: Verify metadata-only catalog refresh and retry
+        env:
+          CATALOG_TEST_DSN: "host=127.0.0.1 dbname=postgres user=postgres"
+        run: python -m unittest ingestion.test_catalog
+
+      - name: Test Bronze snapshots with temporary tables
+        env:
+          BRONZE_TEST_DSN: "host=127.0.0.1 dbname=postgres user=postgres"
+        run: python -m unittest ingestion.test_bronze
+
+      - name: Install dbt packages
+        run: dbt deps
+
+      - name: "dbt parse — validate project structure"
+        run: dbt parse
+
+      - name: Check for duplicate model names
+        run: |
+          python - <<'PY'
+          from collections import defaultdict
+          from pathlib import Path
+
+          models_by_name = defaultdict(list)
+          for path in Path("models").rglob("*.sql"):
+              models_by_name[path.stem].append(path)
+
+          duplicates = {
+              name: paths for name, paths in models_by_name.items() if len(paths) > 1
+          }
+
+          if duplicates:
+              print("Duplicate model names found:")
+              for name, paths in sorted(duplicates.items()):
+                  print(f"  Model: {name}")
+                  for path in sorted(paths):
+                      print(f"    -> {path}")
+              raise SystemExit(
+                  "dbt requires unique model names across the entire project."
+              )
+
+          print("No duplicate model names found.")
+
+      - name: Build models and run tests
+        run: dbt build
+
+      - name: Use backup tools from the service image
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg-tools"
+          cat > "$RUNNER_TEMP/pg-tools/pg_dump" <<'SCRIPT'
+          #!/bin/bash
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            -e PGPASSWORD -e PGCONNECT_TIMEOUT \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
+            --entrypoint "$(basename "$0")" postgres:16 "$@"
+          SCRIPT
+          chmod +x "$RUNNER_TEMP/pg-tools/pg_dump"
+          cp "$RUNNER_TEMP/pg-tools/pg_dump" "$RUNNER_TEMP/pg-tools/pg_restore"
+          echo "$RUNNER_TEMP/pg-tools" >> "$GITHUB_PATH"
+
+      - name: Build DuckDB marts with synthetic snapshots
+        run: python .github/ci_marts.py
+
+      - name: Refresh and verify the lineage diagram
+        run: |
+          python -m ingestion.lineage
+          cat docs/generated/lineage.md >> "$GITHUB_STEP_SUMMARY"
+          if ! git diff --exit-code -- docs/generated/lineage.md; then
+            echo "::error::Run python -m ingestion.lineage and commit docs/generated/lineage.md"
+            exit 1
+          fi
+
+      - name: Validation passed
+        if: success()
+        run: |
+          echo "All dbt validations passed!"
+          echo "Checks completed:"
+          echo "  - dbt parse: project structure and SQL templates valid"
+          echo "  - duplicate model name check"
+          echo "  - dbt build: models built and tests run against temporary PostgreSQL"
